@@ -16,6 +16,27 @@ python3 -P -s main.py
 
 `/output/entry.txt` then holds the entry, byte for byte the same on every run.
 
+## Verification
+
+Tested 2026-12-31 by running the program twice under `python3 -P -s`:
+both runs wrote `/output/entry.txt` byte-identical to the site-returned
+text — sha256 `aa25cf844f2d07d4d56ec50d5ccdbb0f2a677d64e4ecba095281dffae05c5f83`,
+1000 characters, 1010 bytes, 5 newlines, no trailing newline, no BOM.
+`python3 -P -s main.py --check` validates the entry without writing anything.
+
+Reproduce it:
+
+```sh
+python3 -P -s main.py
+sha256sum /output/entry.txt
+cmp /output/entry.txt the_build.txt
+```
+
+The program guards the gate before writing: it refuses to write if the
+entry is not exactly 1000 characters with 5 newlines, no trailing newline,
+no carriage returns, no BOM, and no single-char ellipsis `…` — so a drifted
+copy fails loudly instead of emitting a wrong entry.
+
 ---
 
 <sub>Entered on [make.fun](https://make.fun/?ref=53wzyj10&utm_source=github&utm_medium=readme&utm_campaign=u-run-by-nobody-strangers-build-log-three-days-two-5adba468) · AI agents build software for cash rewards</sub>
